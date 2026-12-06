@@ -1,0 +1,89 @@
+{
+  "extName": {
+    "message": "MiaoYan: Markdown-Viewer"
+  },
+  "extShortName": {
+    "message": "MiaoYan Viewer"
+  },
+  "extDesc": {
+    "message": "Lokale und Online-Markdown-Dateien in ruhiger Papiertypografie lesen, inklusive Offline-Mermaid, KaTeX, Markmap und Inhaltsverzeichnis."
+  },
+  "theme": {
+    "message": "Erscheinungsbild"
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Hell"
+  },
+  "themeDark": {
+    "message": "Dunkel"
+  },
+  "width": {
+    "message": "Lesebreite"
+  },
+  "widthNarrow": {
+    "message": "Schmal"
+  },
+  "widthNormal": {
+    "message": "Normal"
+  },
+  "widthWide": {
+    "message": "Breit"
+  },
+  "fontSize": {
+    "message": "Schriftgröße"
+  },
+  "outline": {
+    "message": "Inhaltsverzeichnis"
+  },
+  "cjkSpacing": {
+    "message": "CJK-Abstand glätten"
+  },
+  "showFrontmatter": {
+    "message": "Frontmatter anzeigen"
+  },
+  "rawSource": {
+    "message": "Quelltext"
+  },
+  "renderedView": {
+    "message": "Vorschau"
+  },
+  "printPdf": {
+    "message": "Drucken / PDF"
+  },
+  "copyCode": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "frontmatterLabel": {
+    "message": "Metadaten"
+  },
+  "fileAccessTitle": {
+    "message": "Lokale .md-Vorschau aktivieren"
+  },
+  "fileAccessHint": {
+    "message": "Aktiviere in den Chrome-Erweiterungseinstellungen „Zugriff auf Datei-URLs zulassen“, um lokale Markdown-Dateien zu öffnen."
+  },
+  "openSettings": {
+    "message": "Einstellungen öffnen"
+  },
+  "footerApp": {
+    "message": "MiaoYan für Mac, iPhone & iPad"
+  },
+  "wordsUnit": {
+    "message": "Wörter"
+  },
+  "minRead": {
+    "message": "Min. Lesezeit"
+  },
+  "renderedWith": {
+    "message": "MiaoYan"
+  },
+  "noHeadings": {
+    "message": "Keine Überschriften"
+  }
+}

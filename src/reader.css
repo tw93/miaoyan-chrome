@@ -1,0 +1,736 @@
+/**
+ * MiaoYan Markdown Viewer — Reader Chrome & Layout (Sumi Visual Standard)
+ *
+ * Keeps the reading surface quiet and warm-paper first, matching MiaoYan for Mac.
+ */
+
+:root {
+  --my-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --code-text-font: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --my-paper: #FDFCF9;
+  --my-surface: #F5F4ED;
+  --my-surface-hover: #ECEAE0;
+  --my-border: #E8E6DC;
+  --my-ink: #363433;
+  --my-ink-secondary: #6B6A64;
+  --my-ink-muted: #8C8A82;
+  --my-accent: #1C5D33;
+  --my-accent-soft: rgba(28, 93, 51, 0.10);
+  --my-reader-width: 780px;
+  --my-toc-width: 244px;
+  --my-bar-bg: rgba(253, 252, 249, 0.90);
+  --my-shadow: 0 2px 10px rgba(38, 38, 38, 0.06);
+}
+
+.darkmode {
+  --my-paper: #1E1D1B;
+  --my-surface: #282724;
+  --my-surface-hover: #32312D;
+  --my-border: #3A3936;
+  --my-ink: #D6D1C6;
+  --my-ink-secondary: #B5B1A7;
+  --my-ink-muted: #8A867D;
+  --my-accent: #54C59F;
+  --my-accent-soft: rgba(84, 197, 159, 0.14);
+  --my-bar-bg: rgba(30, 29, 27, 0.90);
+  --my-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+
+/* Sumi Principle 6: thin scrollbars */
+:where(body *) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.45) transparent;
+}
+
+/* Prevent focus rings on toolbar/TOC buttons */
+.my-shell button:focus,
+.my-shell a:focus {
+  outline: none;
+}
+
+html.my-reader-html {
+  background: var(--my-paper);
+  color: var(--text-color);
+  overflow-x: hidden;
+  transition: background-color 0.25s ease-out, color 0.25s ease-out;
+}
+
+body.my-reader-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--my-paper);
+  color: var(--text-color);
+  overflow-x: hidden;
+}
+
+/* ==================== Floating Reader Bar ==================== */
+.my-toolbar {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--my-bar-bg);
+  border: 1px solid var(--my-border);
+  box-shadow: var(--my-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--my-ui-font);
+  transition: opacity 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
+}
+
+.my-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--my-ink-secondary);
+  font-family: var(--my-ui-font);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease-out, color 0.12s ease-out;
+}
+
+.darkmode .my-tool-btn {
+  color: var(--my-ink-secondary);
+}
+
+.my-tool-btn:hover {
+  background: var(--my-surface);
+  color: var(--my-ink);
+}
+
+.darkmode .my-tool-btn:hover {
+  background: var(--my-surface);
+  color: var(--my-ink);
+}
+
+.my-tool-btn.is-active {
+  background: var(--my-accent-soft);
+  color: var(--my-accent);
+}
+
+.darkmode .my-tool-btn.is-active {
+  background: var(--my-accent-soft);
+  color: var(--my-accent);
+}
+
+.my-tool-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.my-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--my-border);
+}
+
+/* ==================== Layout Grid ==================== */
+.my-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.my-shell.width-narrow {
+  --my-reader-width: 660px;
+}
+
+.my-shell.width-normal {
+  --my-reader-width: 780px;
+}
+
+.my-shell.width-wide {
+  --my-reader-width: 980px;
+}
+
+/* ==================== Left TOC Sidebar ==================== */
+.my-toc-aside {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--my-toc-width);
+  padding: 24px 14px 24px 20px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--my-border);
+  background: var(--my-paper);
+  overflow-y: auto;
+  z-index: 30;
+  font-family: var(--my-ui-font);
+  transform: translateX(0);
+  transition: transform 0.25s ease-out, opacity 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
+}
+
+.my-shell:not(.toc-open) .my-toc-aside {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.my-toc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 0 8px;
+}
+
+.my-toc-brand-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.my-toc-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--my-ink);
+  letter-spacing: 0.01em;
+}
+
+.darkmode .my-toc-title {
+  color: var(--my-ink);
+}
+
+.my-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.my-toc-item {
+  margin: 1px 0;
+}
+
+.my-toc-link {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--my-ink-secondary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.12s ease-out, color 0.12s ease-out;
+}
+
+.darkmode .my-toc-link {
+  color: var(--my-ink-secondary);
+}
+
+.my-toc-link:hover {
+  background: var(--my-surface);
+  color: var(--my-ink);
+}
+
+.darkmode .my-toc-link:hover {
+  background: var(--my-surface);
+  color: var(--my-ink);
+}
+
+.my-toc-link.is-active {
+  background: var(--my-accent-soft);
+  color: var(--my-accent);
+  font-weight: 500;
+}
+
+.darkmode .my-toc-link.is-active {
+  background: var(--my-accent-soft);
+  color: var(--my-accent);
+}
+
+.my-toc-item.level-2 .my-toc-link { padding-left: 16px; }
+.my-toc-item.level-3 .my-toc-link { padding-left: 26px; font-size: 12.5px; }
+.my-toc-item.level-4 .my-toc-link { padding-left: 36px; font-size: 12px; }
+.my-toc-item.level-5 .my-toc-link,
+.my-toc-item.level-6 .my-toc-link { padding-left: 44px; font-size: 12px; }
+
+.my-toc-empty {
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: var(--my-ink-muted);
+}
+
+.darkmode .my-toc-empty {
+  color: var(--my-ink-muted);
+}
+
+/* ==================== Main Reading Column ==================== */
+.my-main {
+  flex: 1;
+  min-width: 0;
+  padding: 66px 24px 64px;
+  box-sizing: border-box;
+  transition: padding-left 0.25s ease-out;
+}
+
+.my-shell.toc-open .my-main {
+  padding-left: calc(var(--my-toc-width) + 28px);
+}
+
+.my-paper {
+  max-width: var(--my-reader-width);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Override DownView #write horizontal padding inside centered column */
+.my-paper #write {
+  padding: 0 4px 36px;
+  overflow-x: visible;
+}
+
+/* Font size scaling driven by reader setting */
+.my-paper #write.heti {
+  font-size: var(--my-font-size, 16px);
+}
+
+/* ==================== Frontmatter Disclosure ==================== */
+.my-frontmatter {
+  margin: 0 4px 20px;
+  border: 1px solid var(--my-border);
+  border-radius: 8px;
+  background: var(--my-surface);
+  font-family: var(--my-ui-font);
+  overflow: hidden;
+}
+
+.my-frontmatter[hidden] {
+  display: none;
+}
+
+.my-frontmatter summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--my-ink-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.darkmode .my-frontmatter summary {
+  color: var(--my-ink-secondary);
+}
+
+.my-frontmatter summary::-webkit-details-marker {
+  display: none;
+}
+
+.my-frontmatter summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--my-ink-muted);
+  border-bottom: 1.5px solid var(--my-ink-muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease-out;
+}
+
+.my-frontmatter[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.my-frontmatter pre {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--my-border);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--code-text-font);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--my-ink-secondary);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.darkmode .my-frontmatter pre {
+  color: var(--my-ink-secondary);
+}
+
+/* ==================== Code Block Copy & Language Badge ==================== */
+.my-code-wrap {
+  position: relative;
+  margin: 16px 0;
+}
+
+.my-code-wrap > pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 8px;
+  background: var(--code-bg);
+  overflow-x: auto !important;
+}
+
+.my-code-wrap > pre > code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  font-family: var(--code-text-font);
+  font-size: 0.875em;
+  line-height: 1.62;
+  color: var(--hljs-base);
+}
+
+.my-code-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+  font-family: var(--my-ui-font);
+}
+
+.my-code-wrap:hover .my-code-actions,
+.my-code-actions.is-copied {
+  opacity: 1;
+}
+
+.my-code-lang {
+  font-size: 11px;
+  color: var(--my-ink-muted);
+  text-transform: lowercase;
+  padding: 2px 6px;
+  user-select: none;
+}
+
+.darkmode .my-code-lang {
+  color: var(--my-ink-muted);
+}
+
+.my-code-copy {
+  border: 1px solid var(--my-border);
+  border-radius: 6px;
+  background: var(--my-paper);
+  color: var(--my-ink-secondary);
+  font-family: var(--my-ui-font);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: background-color 0.12s ease-out, color 0.12s ease-out;
+}
+
+.darkmode .my-code-copy {
+  background: var(--my-paper);
+  color: var(--my-ink-secondary);
+  border-color: var(--my-border);
+}
+
+.my-code-copy:hover {
+  background: var(--my-surface-hover);
+  color: var(--my-ink);
+}
+
+.my-code-copy.is-copied {
+  color: var(--my-accent);
+  border-color: var(--my-accent);
+}
+
+.darkmode .my-code-copy.is-copied {
+  color: var(--my-accent);
+  border-color: var(--my-accent);
+}
+
+/* ==================== Highlight.js Token Colors ==================== */
+.hljs-comment,
+.hljs-quote { color: var(--hljs-comment); }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst { color: var(--hljs-keyword); }
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp,
+.hljs-template-variable { color: var(--hljs-string); }
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-built_in { color: var(--hljs-number); }
+.hljs-attr,
+.hljs-attribute,
+.hljs-name { color: var(--hljs-attribute); }
+.hljs-title,
+.hljs-section,
+.hljs-type,
+.hljs-class .hljs-title { color: var(--hljs-title); }
+
+/* ==================== Tables & Checkboxes ==================== */
+.my-paper .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+
+.my-paper .heti table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.my-paper .heti ul.cb {
+  list-style: none;
+  padding-left: 4px;
+}
+
+.my-paper .heti li.task-list-item {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.my-paper .heti input.task-list-item-checkbox {
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--my-accent);
+  transform: translateY(1px);
+}
+
+/* ==================== Diagrams (Mermaid & Markmap) ==================== */
+.my-diagram-box {
+  margin: 20px 0;
+  padding: 20px 18px;
+  border-radius: 8px;
+  background: var(--diagram-bg);
+  border: 1px solid var(--my-border);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.my-diagram-box svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.my-markmap-box {
+  padding: 12px;
+  text-align: left;
+}
+
+.my-markmap-svg {
+  width: 100%;
+  height: 320px;
+  display: block;
+}
+
+.my-markmap-svg text,
+.my-markmap-svg foreignObject {
+  color: var(--text-color);
+  fill: var(--text-color);
+  font-family: var(--text-font);
+  font-size: 13.5px;
+}
+
+.darkmode .my-markmap-svg foreignObject,
+.darkmode .my-markmap-svg foreignObject * {
+  color: #E7E9EA;
+}
+
+/* ==================== Math Blocks ==================== */
+.my-math-block {
+  margin: 18px 0;
+  overflow-x: auto;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.my-math-inline {
+  display: inline;
+}
+
+/* ==================== Raw Source Pane ==================== */
+.my-raw-pane {
+  margin: 0 4px 36px;
+  padding: 20px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--my-border);
+  background: var(--my-surface);
+  font-family: var(--code-text-font);
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--text-color);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.my-raw-pane[hidden] {
+  display: none;
+}
+
+/* ==================== Quiet Reader Footer ==================== */
+.my-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 4px 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--my-border);
+  font-family: var(--my-ui-font);
+  font-size: 12.5px;
+  color: var(--my-ink-muted);
+}
+
+.darkmode .my-footer {
+  color: var(--my-ink-muted);
+}
+
+.my-footer-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-footer-dot {
+  opacity: 0.45;
+}
+
+.my-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--my-ink-secondary);
+  text-decoration: none;
+  transition: color 0.12s ease-out;
+}
+
+.darkmode .my-footer-brand {
+  color: var(--my-ink-secondary);
+}
+
+.my-footer-brand:hover {
+  color: var(--my-accent);
+}
+
+.darkmode .my-footer-brand:hover {
+  color: var(--my-accent);
+}
+
+.my-footer-brand img {
+  width: 15px;
+  height: 15px;
+  border-radius: 3.5px;
+}
+
+/* ==================== Image Lightbox ==================== */
+.my-paper #write img {
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+.my-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(253, 252, 249, 0.90);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out;
+}
+
+.darkmode .my-lightbox {
+  background: rgba(30, 29, 27, 0.90);
+}
+
+.my-lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.my-lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1080px) {
+  .my-shell.toc-open .my-main {
+    padding-left: 24px;
+  }
+
+  .my-toc-aside {
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.10);
+  }
+}
+
+/* ==================== Print / PDF ==================== */
+@media print {
+  .my-toolbar,
+  .my-toc-aside,
+  .my-code-actions,
+  .my-lightbox,
+  .my-footer {
+    display: none !important;
+  }
+
+  html.my-reader-html,
+  body.my-reader-body {
+    background: #FFFFFF !important;
+    color: #1F1F1F !important;
+  }
+
+  .my-main {
+    padding: 0 !important;
+  }
+
+  .my-paper {
+    max-width: 100% !important;
+  }
+
+  .my-paper #write {
+    padding: 0 !important;
+  }
+
+  pre,
+  blockquote,
+  .my-diagram-box,
+  .my-frontmatter {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

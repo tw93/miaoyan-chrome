@@ -1,0 +1,89 @@
+{
+  "extName": {
+    "message": "妙言 Markdown 预览"
+  },
+  "extShortName": {
+    "message": "妙言预览"
+  },
+  "extDesc": {
+    "message": "用妙言的暖纸排版阅读本地与在线 Markdown 文件，原生离线支持 Mermaid 图表、KaTeX 公式、Markmap 思维导图与目录大纲。"
+  },
+  "theme": {
+    "message": "外观"
+  },
+  "themeSystem": {
+    "message": "跟随系统"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "width": {
+    "message": "阅读栏宽"
+  },
+  "widthNarrow": {
+    "message": "偏窄"
+  },
+  "widthNormal": {
+    "message": "适中"
+  },
+  "widthWide": {
+    "message": "宽栏"
+  },
+  "fontSize": {
+    "message": "正文字号"
+  },
+  "outline": {
+    "message": "目录大纲"
+  },
+  "cjkSpacing": {
+    "message": "中英文自动留白"
+  },
+  "showFrontmatter": {
+    "message": "显示前置信息"
+  },
+  "rawSource": {
+    "message": "源码"
+  },
+  "renderedView": {
+    "message": "预览"
+  },
+  "printPdf": {
+    "message": "打印 / PDF"
+  },
+  "copyCode": {
+    "message": "复制"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "frontmatterLabel": {
+    "message": "文档元信息"
+  },
+  "fileAccessTitle": {
+    "message": "开启本地 .md 文件预览"
+  },
+  "fileAccessHint": {
+    "message": "在 Chrome 扩展详情页打开「允许访问文件网址」，即可直接渲染本地 Markdown 文件。"
+  },
+  "openSettings": {
+    "message": "打开扩展设置"
+  },
+  "footerApp": {
+    "message": "妙言 Mac、iPhone 与 iPad 版"
+  },
+  "wordsUnit": {
+    "message": "字"
+  },
+  "minRead": {
+    "message": "分钟阅读"
+  },
+  "renderedWith": {
+    "message": "妙言"
+  },
+  "noHeadings": {
+    "message": "暂无标题"
+  }
+}

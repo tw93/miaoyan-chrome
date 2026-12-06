@@ -1,0 +1,89 @@
+{
+  "extName": {
+    "message": "妙言 Markdown 預覽"
+  },
+  "extShortName": {
+    "message": "妙言預覽"
+  },
+  "extDesc": {
+    "message": "以妙言的暖紙排版閱讀本機與線上 Markdown 檔案，離線支援 Mermaid 圖表、KaTeX 公式、Markmap 心智圖與目錄大綱。"
+  },
+  "theme": {
+    "message": "外觀"
+  },
+  "themeSystem": {
+    "message": "跟隨系統"
+  },
+  "themeLight": {
+    "message": "淺色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "width": {
+    "message": "閱讀欄寬"
+  },
+  "widthNarrow": {
+    "message": "較窄"
+  },
+  "widthNormal": {
+    "message": "適中"
+  },
+  "widthWide": {
+    "message": "寬欄"
+  },
+  "fontSize": {
+    "message": "內文字級"
+  },
+  "outline": {
+    "message": "目錄大綱"
+  },
+  "cjkSpacing": {
+    "message": "中英文自動留白"
+  },
+  "showFrontmatter": {
+    "message": "顯示前置資訊"
+  },
+  "rawSource": {
+    "message": "原始碼"
+  },
+  "renderedView": {
+    "message": "預覽"
+  },
+  "printPdf": {
+    "message": "列印 / PDF"
+  },
+  "copyCode": {
+    "message": "複製"
+  },
+  "copied": {
+    "message": "已複製"
+  },
+  "frontmatterLabel": {
+    "message": "文件資訊"
+  },
+  "fileAccessTitle": {
+    "message": "開啟本機 .md 檔案預覽"
+  },
+  "fileAccessHint": {
+    "message": "在 Chrome 擴充功能頁面啟用「允許存取檔案網址」，即可直接預覽本機 Markdown 檔案。"
+  },
+  "openSettings": {
+    "message": "開啟擴充功能設定"
+  },
+  "footerApp": {
+    "message": "妙言 Mac、iPhone 與 iPad 版"
+  },
+  "wordsUnit": {
+    "message": "字"
+  },
+  "minRead": {
+    "message": "分鐘閱讀"
+  },
+  "renderedWith": {
+    "message": "妙言"
+  },
+  "noHeadings": {
+    "message": "暫無標題"
+  }
+}

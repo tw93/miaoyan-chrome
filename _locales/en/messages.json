@@ -1,0 +1,89 @@
+{
+  "extName": {
+    "message": "MiaoYan: Markdown Viewer & Reader"
+  },
+  "extShortName": {
+    "message": "MiaoYan Viewer"
+  },
+  "extDesc": {
+    "message": "Read local and remote Markdown files in warm paper typography with offline Mermaid, KaTeX math, Markmap, and TOC."
+  },
+  "theme": {
+    "message": "Appearance"
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "width": {
+    "message": "Reading width"
+  },
+  "widthNarrow": {
+    "message": "Narrow"
+  },
+  "widthNormal": {
+    "message": "Normal"
+  },
+  "widthWide": {
+    "message": "Wide"
+  },
+  "fontSize": {
+    "message": "Font size"
+  },
+  "outline": {
+    "message": "Table of contents"
+  },
+  "cjkSpacing": {
+    "message": "Chinese-English spacing"
+  },
+  "showFrontmatter": {
+    "message": "Show frontmatter"
+  },
+  "rawSource": {
+    "message": "Source"
+  },
+  "renderedView": {
+    "message": "Preview"
+  },
+  "printPdf": {
+    "message": "Print / PDF"
+  },
+  "copyCode": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "frontmatterLabel": {
+    "message": "Frontmatter"
+  },
+  "fileAccessTitle": {
+    "message": "Enable local .md file preview"
+  },
+  "fileAccessHint": {
+    "message": "Turn on \"Allow access to file URLs\" in Chrome's extension page to preview local Markdown files."
+  },
+  "openSettings": {
+    "message": "Open extension settings"
+  },
+  "footerApp": {
+    "message": "MiaoYan for Mac, iPhone & iPad"
+  },
+  "wordsUnit": {
+    "message": "words"
+  },
+  "minRead": {
+    "message": "min read"
+  },
+  "renderedWith": {
+    "message": "MiaoYan"
+  },
+  "noHeadings": {
+    "message": "No headings"
+  }
+}

@@ -1,0 +1,302 @@
+/**
+ * MiaoYan Markdown Viewer — Popup Styles (Sumi Visual Standard)
+ */
+
+:root {
+  --bg: #F5F4ED;
+  --card: #FDFCF9;
+  --border: #E8E6DC;
+  --ink: #363433;
+  --ink-secondary: #6B6A64;
+  --ink-muted: #8C8A82;
+  --seg-bg: #EFECE3;
+  --seg-active: #FDFCF9;
+  --accent: #1C5D33;
+  --toggle-off: #D6D3C8;
+  --toggle-on: #44B392;
+  --notice-bg: #FAF6EC;
+  --notice-border: #E5DEC9;
+  --btn-bg: #ECEAE0;
+  --btn-hover: #E3E0D4;
+}
+
+.darkmode {
+  --bg: #181715;
+  --card: #22211E;
+  --border: #343330;
+  --ink: #DFDBD2;
+  --ink-secondary: #A9A59B;
+  --ink-muted: #7F7B72;
+  --seg-bg: #2B2A27;
+  --seg-active: #393834;
+  --accent: #54C59F;
+  --toggle-off: #44423D;
+  --toggle-on: #44B392;
+  --notice-bg: #282620;
+  --notice-border: #3E3B31;
+  --btn-bg: #2E2D29;
+  --btn-hover: #383732;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 300px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus,
+a:focus,
+input:focus {
+  outline: none;
+}
+
+.popup {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5.5px;
+}
+
+.brand-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.brand-ver {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Local file access guidance card */
+.notice {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.notice-desc {
+  margin: 0 0 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.notice-btn {
+  width: 100%;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease-out;
+}
+
+.notice-btn:hover {
+  background: var(--btn-bg);
+}
+
+/* Grouped Sumi card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.row-toggle {
+  cursor: pointer;
+  user-select: none;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Segmented control */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--seg-bg);
+}
+
+.seg-btn {
+  height: 25px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease-out, color 0.12s ease-out;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn.is-active {
+  background: var(--seg-active);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Font size stepper */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--seg-bg);
+}
+
+.step-btn {
+  width: 24px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease-out;
+}
+
+.step-btn:hover {
+  background: var(--seg-active);
+}
+
+.step-val {
+  min-width: 38px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* Sumi #44B392 toggle switch */
+.toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--toggle-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease-out;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.16s ease-out;
+}
+
+.toggle:checked {
+  background: var(--toggle-on);
+}
+
+.toggle:checked::after {
+  transform: translateX(14px);
+}
+
+/* Quiet footer */
+.foot {
+  text-align: center;
+  padding: 2px 0 0;
+}
+
+.foot-link {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color 0.12s ease-out;
+}
+
+.foot-link:hover {
+  color: var(--accent);
+}
