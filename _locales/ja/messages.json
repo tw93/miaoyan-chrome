@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "見出しがありません"
+  },
+  "autoReload": {
+    "message": "ローカルファイルを自動更新"
+  },
+  "openInMiaoYan": {
+    "message": "MiaoYan で開く"
+  },
+  "reloadedNotice": {
+    "message": "更新済み"
   }
 }

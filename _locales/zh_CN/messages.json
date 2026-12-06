@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "暂无标题"
+  },
+  "autoReload": {
+    "message": "本地文件修改自动刷新"
+  },
+  "openInMiaoYan": {
+    "message": "存进妙言"
+  },
+  "reloadedNotice": {
+    "message": "已刷新"
   }
 }

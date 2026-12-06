@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "Aucun titre"
+  },
+  "autoReload": {
+    "message": "Recharger les fichiers locaux"
+  },
+  "openInMiaoYan": {
+    "message": "Ouvrir dans MiaoYan"
+  },
+  "reloadedNotice": {
+    "message": "Mis à jour"
   }
 }

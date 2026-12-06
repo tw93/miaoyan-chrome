@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "No headings"
+  },
+  "autoReload": {
+    "message": "Auto-reload local files"
+  },
+  "openInMiaoYan": {
+    "message": "Open in MiaoYan"
+  },
+  "reloadedNotice": {
+    "message": "Updated"
   }
 }

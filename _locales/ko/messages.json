@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "제목 없음"
+  },
+  "autoReload": {
+    "message": "로컬 파일 자동 새로고침"
+  },
+  "openInMiaoYan": {
+    "message": "MiaoYan에서 열기"
+  },
+  "reloadedNotice": {
+    "message": "업데이트됨"
   }
 }

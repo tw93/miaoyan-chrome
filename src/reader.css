@@ -145,6 +145,27 @@ body.my-reader-body {
   background: var(--my-border);
 }
 
+.my-reload-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  margin-right: 2px;
+  border-radius: 6px;
+  background: var(--my-accent-soft);
+  color: var(--my-accent);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.darkmode .my-reload-badge {
+  color: var(--my-accent);
+}
+
+.my-reload-badge[hidden] {
+  display: none;
+}
+
 /* ==================== Layout Grid ==================== */
 .my-shell {
   display: flex;

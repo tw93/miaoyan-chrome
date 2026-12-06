@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "暫無標題"
+  },
+  "autoReload": {
+    "message": "本機檔案修改自動重新整理"
+  },
+  "openInMiaoYan": {
+    "message": "存進妙言"
+  },
+  "reloadedNotice": {
+    "message": "已更新"
   }
 }

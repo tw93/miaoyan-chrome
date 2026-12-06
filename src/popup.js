@@ -11,6 +11,7 @@
     showToc: true,
     cjkSpacing: false,
     showFrontmatter: false,
+    autoReload: true,
   };
 
   const hasChromeI18n = typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function';
@@ -42,6 +43,7 @@
   const optToc = document.getElementById('opt-toc');
   const optCjk = document.getElementById('opt-cjk');
   const optFm = document.getElementById('opt-fm');
+  const optReload = document.getElementById('opt-reload');
   const notice = document.getElementById('file-notice');
   const openSettingsBtn = document.getElementById('open-settings-btn');
 
@@ -57,6 +59,7 @@
     optToc.checked = Boolean(state.showToc);
     optCjk.checked = Boolean(state.cjkSpacing);
     optFm.checked = Boolean(state.showFrontmatter);
+    optReload.checked = Boolean(state.autoReload);
   }
 
   function save(patch) {
@@ -91,6 +94,7 @@
   optToc.addEventListener('change', () => save({ showToc: optToc.checked }));
   optCjk.addEventListener('change', () => save({ cjkSpacing: optCjk.checked }));
   optFm.addEventListener('change', () => save({ showFrontmatter: optFm.checked }));
+  optReload.addEventListener('change', () => save({ autoReload: optReload.checked }));
 
   if (openSettingsBtn) {
     openSettingsBtn.addEventListener('click', () => {

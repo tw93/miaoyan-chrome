@@ -319,11 +319,28 @@ async function main() {
       await page.screenshot({ path: path.join(shotsDir, '01-en-light.png') });
       console.log('  PASS  Shot 01-en-light.png (1280x800) + Mermaid + KaTeX + TOC verified');
 
-      // Test Raw toggle.
-      await page.evaluate(() => window.__MIAOYAN_VIEWER__.setRaw(true));
-      const rawVisible = await page.evaluate(() => !document.querySelector('.my-raw-pane').hidden);
-      assert.equal(rawVisible, true);
-      await page.evaluate(() => window.__MIAOYAN_VIEWER__.setRaw(false));
+      // Test Raw toggle & v1.1 keyboard shortcuts (R, T, D) + live reload hook.
+      await page.keyboard.press('r');
+      assert.equal(await page.evaluate(() => !document.querySelector('.my-raw-pane').hidden), true, 'R should switch to Source');
+      await page.keyboard.press('r');
+      assert.equal(await page.evaluate(() => document.querySelector('.my-raw-pane').hidden), true, 'R should switch back to Preview');
+      await page.keyboard.press('t');
+      assert.equal(await page.evaluate(() => document.querySelector('.my-shell').classList.contains('toc-open')), false, 'T should hide TOC');
+      await page.keyboard.press('t');
+      assert.equal(await page.evaluate(() => document.querySelector('.my-shell').classList.contains('toc-open')), true, 'T should show TOC');
+      await page.keyboard.press('d');
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('darkmode')), true, 'D should toggle Dark mode');
+      await page.keyboard.press('d');
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('darkmode')), false, 'D should toggle Light mode');
+
+      const reloaded = await page.evaluate(() => window.__MIAOYAN_VIEWER__.updateMarkdown('# Live Updated Heading\n\nReloaded cleanly.'));
+      assert.equal(reloaded, true);
+      assert.equal(await page.evaluate(() => document.querySelector('#write h1').textContent.trim()), 'Live Updated Heading');
+      assert.equal(await page.evaluate(() => !document.querySelector('.my-reload-badge').hidden), true);
+      // Restore original EN sample before capturing popup overlay
+      await page.evaluate((src) => window.__MIAOYAN_VIEWER__.updateMarkdown(src), SAMPLE_EN);
+      await page.evaluate(() => { document.querySelector('.my-reload-badge').hidden = true; });
+      await page.waitForTimeout(300);
 
       // Capture Shot 04: EN Light with realistic Popup overlay in top-right.
       const popupPage = await browser.newPage({ viewport: { width: 300, height: 470 } });

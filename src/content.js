@@ -17,6 +17,7 @@
     showToc: true,
     cjkSpacing: false,
     showFrontmatter: false,
+    autoReload: true,
   };
 
   function isRawMarkdownDocument() {
@@ -47,7 +48,7 @@
   if (!isRawMarkdownDocument()) return;
   window.__MIAOYAN_VIEWER_MOUNTED__ = true;
 
-  const rawMarkdown = extractRawSource();
+  let rawMarkdown = extractRawSource();
   const hasChromeRuntime = typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function';
   const hasChromeStorage = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
 
@@ -280,6 +281,7 @@
       persistSetting({ showToc: currentSettings.showToc });
     }
   );
+  tocBtn.btn.title = `${msg('outline', 'Table of contents')} (T)`;
 
   const rawBtn = makeToolButton(
     ['M5.5 4.5L2 8l3.5 3.5', 'M10.5 4.5L14 8l-3.5 3.5'],
@@ -289,6 +291,7 @@
       updateViewMode();
     }
   );
+  rawBtn.btn.title = `${msg('rawSource', 'Source')} (R)`;
 
   const themeBtn = makeToolButton(
     ['M8 2.2v1.3', 'M8 12.5v1.3', 'M2.2 8h1.3', 'M12.5 8h1.3', 'M3.9 3.9l.9.9', 'M11.2 11.2l.9.9', 'M12.1 3.9l-.9.9', 'M4.8 11.2l-.9.9', 'M8 5.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6z'],
@@ -302,7 +305,7 @@
   );
   themeBtn.span.remove();
   themeBtn.btn.setAttribute('aria-label', msg('theme', 'Appearance'));
-  themeBtn.btn.title = msg('theme', 'Appearance');
+  themeBtn.btn.title = `${msg('theme', 'Appearance')} (D)`;
 
   const printBtn = makeToolButton(
     ['M4 5.5V2.5h8v3', 'M4 11H2.8A1.3 1.3 0 0 1 1.5 9.7V7.3A1.3 1.3 0 0 1 2.8 6h10.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1-1.3 1.3H12', 'M4 9.5h8v4H4z'],
@@ -310,21 +313,59 @@
     () => window.print()
   );
 
+  const isMacDesktop = /Macintosh|Mac OS X/i.test(navigator.userAgent || '') && !(navigator.maxTouchPoints > 1);
+  const openAppBtn = isMacDesktop
+    ? makeToolButton(
+        ['M3 13V3h6.5L13 6.5V13z', 'M9 3v4h4'],
+        msg('openInMiaoYan', 'Open in MiaoYan'),
+        () => {
+          const title = guessPageTitle(lastRendered && lastRendered.toc);
+          const url = `miaoyan://new?title=${encodeURIComponent(title)}&txt=${encodeURIComponent(rawMarkdown)}`;
+          if (url.length > 2000000) return;
+          window.location.href = url;
+        }
+      )
+    : null;
+
+  const reloadNotice = document.createElement('span');
+  reloadNotice.className = 'my-reload-badge';
+  reloadNotice.textContent = msg('reloadedNotice', 'Updated');
+  reloadNotice.hidden = true;
+
   const sep1 = document.createElement('span');
   sep1.className = 'my-toolbar-sep';
   const sep2 = document.createElement('span');
   sep2.className = 'my-toolbar-sep';
 
-  toolbar.append(tocBtn.btn, sep1, rawBtn.btn, printBtn.btn, sep2, themeBtn.btn);
+  toolbar.append(reloadNotice, tocBtn.btn, sep1, rawBtn.btn, printBtn.btn);
+  if (openAppBtn) toolbar.append(openAppBtn.btn);
+  toolbar.append(sep2, themeBtn.btn);
 
-  // Image lightbox overlay.
+  // Image lightbox overlay & single-key reader shortcuts (T, R, D, Esc).
   const lightbox = document.createElement('div');
   lightbox.className = 'my-lightbox';
   const lightboxImg = document.createElement('img');
   lightbox.appendChild(lightboxImg);
   lightbox.addEventListener('click', () => lightbox.classList.remove('is-open'));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') lightbox.classList.remove('is-open');
+    if (e.key === 'Escape') {
+      lightbox.classList.remove('is-open');
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    const key = (e.key || '').toLowerCase();
+    if (key === 't') {
+      e.preventDefault();
+      tocBtn.btn.click();
+    } else if (key === 'r') {
+      e.preventDefault();
+      rawBtn.btn.click();
+    } else if (key === 'd') {
+      e.preventDefault();
+      themeBtn.btn.click();
+    }
   });
 
   shell.append(tocAside, main);
@@ -731,19 +772,78 @@
     if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
   }
 
+  // Auto-reload local file:// Markdown files on save while tab is visible.
+  let pollTimer = null;
+  let badgeTimer = null;
+  let polling = false;
+
+  function flashReloaded() {
+    reloadNotice.hidden = false;
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => {
+      reloadNotice.hidden = true;
+    }, 1600);
+  }
+
+  async function applyUpdatedSource(nextText) {
+    if (typeof nextText !== 'string' || nextText === rawMarkdown) return false;
+    const savedY = window.scrollY;
+    rawMarkdown = nextText;
+    rawPane.textContent = rawMarkdown;
+    await renderDocument();
+    window.scrollTo(0, savedY);
+    flashReloaded();
+    return true;
+  }
+
+  async function pollLocalFile() {
+    if (polling || document.visibilityState !== 'visible' || !currentSettings.autoReload) return;
+    polling = true;
+    try {
+      const res = await fetch(window.location.href, { cache: 'no-store' });
+      if (res && res.ok) {
+        const nextText = await res.text();
+        await applyUpdatedSource(nextText);
+      }
+    } catch (_) {
+      // Ignore transient file read errors while an editor is writing.
+    } finally {
+      polling = false;
+    }
+  }
+
+  function syncAutoReload() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    if (window.location.protocol === 'file:' && currentSettings.autoReload) {
+      pollTimer = setInterval(pollLocalFile, 1500);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && window.location.protocol === 'file:' && currentSettings.autoReload) {
+      pollLocalFile();
+    }
+  });
+
   // Live updates from popup without page reload.
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== 'sync') return;
       let needsRerender = false;
       let themeChanged = false;
+      let reloadChanged = false;
       Object.keys(changes).forEach((k) => {
         if (!(k in DEFAULT_SETTINGS)) return;
         currentSettings[k] = changes[k].newValue;
         if (k === 'cjkSpacing') needsRerender = true;
         if (k === 'theme') themeChanged = true;
+        if (k === 'autoReload') reloadChanged = true;
       });
       if (themeChanged) applyTheme(!needsRerender);
+      if (reloadChanged) syncAutoReload();
       if (needsRerender) {
         renderDocument();
       } else {
@@ -759,6 +859,7 @@
       const themeChanged = 'theme' in patch && patch.theme !== currentSettings.theme;
       currentSettings = { ...currentSettings, ...patch };
       if (themeChanged) applyTheme(!needsRerender);
+      if ('autoReload' in patch) syncAutoReload();
       if (needsRerender) return renderDocument();
       applyLayoutClasses();
       return Promise.resolve();
@@ -766,6 +867,9 @@
     setRaw(flag) {
       isRawView = Boolean(flag);
       updateViewMode();
+    },
+    updateMarkdown(nextText) {
+      return applyUpdatedSource(nextText);
     },
   };
 
@@ -780,6 +884,7 @@
     }
     applyTheme(false);
     await renderDocument();
+    syncAutoReload();
   }
 
   init();

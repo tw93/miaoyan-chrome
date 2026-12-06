@@ -85,5 +85,14 @@
   },
   "noHeadings": {
     "message": "Keine Überschriften"
+  },
+  "autoReload": {
+    "message": "Lokale Dateien automatisch neu laden"
+  },
+  "openInMiaoYan": {
+    "message": "In MiaoYan öffnen"
+  },
+  "reloadedNotice": {
+    "message": "Aktualisiert"
   }
 }
