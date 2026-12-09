@@ -5,7 +5,7 @@
 - **Name**: `MiaoYan: Markdown Viewer & Reader` (Chinese: `妙言 Markdown 预览`)
 - **License**: MIT, public repo `https://github.com/tw93/miaoyan-chrome`
 - **Chrome Web Store ID**: `jfbhohfabjdpiinkigocnlgkhaopnaee`
-- **Store URL** (live once review clears): `https://chromewebstore.google.com/detail/jfbhohfabjdpiinkigocnlgkhaopnaee`
+- **Store URL (live)**: `https://chromewebstore.google.com/detail/miaoyan-markdown-viewer-r/jfbhohfabjdpiinkigocnlgkhaopnaee`
 - **Developer Dashboard**: `https://chrome.google.com/webstore/devconsole/52fa1d16-8da6-4065-9335-4692e9c7a78f/jfbhohfabjdpiinkigocnlgkhaopnaee/edit/status`
 - **Official Website (verified)**: `miaoyan.app` | **Privacy Policy**: `https://miaoyan.app/privacy.html`
 
@@ -36,11 +36,8 @@ bash scripts/pack.sh                    # builds dist/miaoyan-markdown-viewer-vX
 - **Broad Host Permissions Advisory**: CWS shows a second confirmation dialog ("Publishing will be delayed" because of `http://*/*.md` / `https://*/*.md`). Click `Submit for review` on that second dialog as well and verify `Status: Pending review`.
 - **Store Icon**: `icons/icon-128.png` (generated from `tw93/MiaoYan/Resources/app.icon/Assets/43.png` on `#F7F2EC` warm paper squircle via `scripts/build-icons.py`).
 
-## Next Steps (After v1.0.0 Approval)
+## Release History & Next Steps
 
-1. Add the live Chrome Web Store install badge/link to `README.md`, `miaoyan-site` (`/tools/` + `/tools/markdown-viewer/`), and `tw93/MiaoYan` README.
-2. **v1.1 Candidates**:
-   - Auto-reload local `file://*.md` on save (polling file mtime/content when tab is visible) for live preview alongside external editors.
-   - Keyboard shortcuts inside reader (`t` toggle TOC, `r` toggle Raw source, `d` toggle Dark mode).
-   - Optional **"Open in MiaoYan"** (`miaoyan://new?title=&txt=`) action on macOS.
-   - Optional v1.2 web-to-Markdown clipper via `activeTab` (keeps zero `<all_urls>`).
+- **v1.0.0**: Approved and live on the Chrome Web Store.
+- **v1.1.0**: Shipped on GitHub Releases (`dist/miaoyan-markdown-viewer-v1.1.0.zip`) with auto-reload for local `file://*.md`, reader shortcuts (`T`/`R`/`D`), and macOS `Open in MiaoYan`.
+- **v1.2 Candidate**: Optional web-to-Markdown clipper via `activeTab` (keeps zero `<all_urls>`).
